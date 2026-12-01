@@ -4,10 +4,10 @@ app:
   port: 8081
 log:
   level: "debug"
-  filename: "web_app.log"
+  filename: "web_app.log" #日志文件保存位置
   max_size: 200
-  max_age: 30
-  max_backups: 7
+  max_age: 30 #日志文件最多保留多少天
+  max_backups: 7 #最多保留多少个旧日志文件
 mysql:
   host: "127.0.0.1"
   port: 3306
