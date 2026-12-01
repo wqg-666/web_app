@@ -22,40 +22,46 @@ import (
 
 func main() {
 	//1.加载配置
+	//方法一：从命令行获取配置文件的路径，然后调用 settings.Init() 加载配置文件。
+	//终端执行PS E:\go\web_app> go build -o web_app.exe编译程序
+	//PS E:\go\web_app> .\web_app.exe config.yaml//运行程序，并传入配置文件路径
+	//1.1 获取配置文件
+	//判断用户到底给没给文件路径
 	if len(os.Args) < 2 {
-		fmt.Printf("need config file.eg: web_app config.yaml")
+		fmt.Printf("need config file.eg: web_app config.yaml\n")
 		return
 	}
+
+	////方法二：使用 Go 标准库 flag 来解析命令行参数。
+	////.\web_app.exe -config=config.yaml 那么 configFile 就会得到 config.yaml。
+	////如果不传 -config，就使用默认值： ./config.yaml
+	//var configFile string
+	////（1）.定义配置文件路径参数
+	//flag.StringVar(&configFile, "config", "./config.yaml", "配置文件路径")
+	////第一个	接收参数值的变量地址	&configFile
+	////第二个	命令行参数的名称	"config"
+	////第三个	默认值	"./config.yaml"
+	////第四个	参数的说明	"配置文件路径"
+	//// （2）. 解析命令行参数
+	//flag.Parse()
+
+	//1.2 加载配置
 	//args[1]=config.yaml,是当前配置文件
 	if err := settings.Init(os.Args[1]); err != nil {
 		fmt.Printf("init settings failed, err:%v\n", err)
 		return
 	}
 
-	//var configFile string
-	////1.定义配置文件路径参数
-	//flag.StringVar(&configFile, "config", "./config.yaml", "配置文件路径")
-	////第一个	接收参数值的变量地址	&configFile
-	////第二个	命令行参数的名称	"config"
-	////第三个	默认值	"./config.yaml"
-	////第四个	参数的说明	"配置文件路径"
-	//// 2. 解析命令行参数
-	//flag.Parse()
-	//// 3. 加载配置。将配置文件路径传给 settings 包。
-	//if err := settings.Init(configFile); err != nil {
-	//	fmt.Printf("init settings failed, err:%v\n", err)
-	//	return
-	//}
-
 	//2.初始化日志
-	//logger.Init(settings.Conf.LogConfig)。使用结构体获取信息
-	//使用viper获取信息
+	//把日志配置传给 logger.Init()，让它按照配置初始化日志系统
 	if err := logger.Init(settings.Conf.LogConfig); err != nil {
 		fmt.Printf("init logger failed, err:%v\n", err)
 		return
 	}
-	defer zap.L().Sync()
-	zap.L().Debug("logger init success")
+	//zap.L() 表示获取 Zap 的全局 Logger。
+	defer zap.L().Sync() //作用是将日志缓冲区中的数据刷新到对应的输出位置，因为有些日志不会立即写入文件，而是可能先暂存在缓冲区中。
+	//如果程序退出时没有刷新，可能导致部分日志没有及时写入。当前函数即将返回时，执行 Sync()。
+	zap.L().Debug("logger init success") //使用全局 Logger 记录一条 Debug 级别的日志。
 	//3.初始化MySQL连接
 	//mysql.Init(settings.Conf.LogConfig)。使用结构体获取信息
 	if err := mysql.Init(settings.Conf.MySQLConfig); err != nil {
@@ -90,7 +96,7 @@ func main() {
 	// kill -9 发送 syscall.SIGKILL 信号，但是不能被捕获，所以不需要添加它
 	// signal.Notify把收到的 syscall.SIGINT或syscall.SIGTERM 信号转发给quit
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM) // 此处不会阻塞
-	<-quit                                               // 阻塞在此，当接收到上述两种信号时才会往下执行
+	<-quit                                               // 阻塞在此，当接收到上述两种中的一种信号时才会往下执行
 	zap.L().Info("Shutdown Server ...")
 	// 创建一个5秒超时的context
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
