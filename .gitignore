@@ -1,2 +1,6 @@
 .idea/
 *.exe
+# Go 构建缓存（勿提交）
+.go-build-cache/
+# 运行日志
+*.log
