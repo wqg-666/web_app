@@ -33,6 +33,7 @@ func main() {
 	}
 
 	////方法二：使用 Go 标准库 flag 来解析命令行参数。
+	////.\web_app.exe -config=config.json 那么 configFile 就会得到 config.json
 	////.\web_app.exe -config=config.yaml 那么 configFile 就会得到 config.yaml。
 	////如果不传 -config，就使用默认值： ./config.yaml
 	//var configFile string
